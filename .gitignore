@@ -7,3 +7,5 @@ target/*
 !target/idl/
 !target/idl/shiicho.json
 .DS_Store
+
+*.tsbuildinfo
