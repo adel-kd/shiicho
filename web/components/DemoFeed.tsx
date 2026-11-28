@@ -1,0 +1,13 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {supabase} from '../lib/supabase';
+import {activityForType} from '../lib/activities';
+import Icon from './Icon';
+import Avatar from './Avatar';
+type DemoPost={id:string;challenge_type:number;task_title:string;body:string;metric:string;status:string;created_at:string;demo_profiles:{display_name:string;username:string;bio:string;avatar_color:string;avatar_url:string}|null};
+export default function DemoFeed({filter}:{filter:string}){
+ const [posts,setPosts]=useState<DemoPost[]>([]),[error,setError]=useState('');
+ useEffect(()=>{const db=supabase;if(!db)return;let alive=true;async function load(){const {data,error}=await db!.from('demo_feed_posts').select('*,demo_profiles(display_name,username,bio,avatar_color,avatar_url)').order('created_at',{ascending:false}).limit(24);if(!alive)return;if(error){setError('Demo community is not configured yet.');return}setError('');setPosts((data||[]) as DemoPost[])}void load();const channel=db.channel('demo-community').on('postgres_changes',{event:'*',schema:'public',table:'demo_feed_posts'},()=>void load()).on('postgres_changes',{event:'*',schema:'public',table:'demo_profiles'},()=>void load()).subscribe();return()=>{alive=false;void db.removeChannel(channel)}},[]);
+ const visible=posts.filter(p=>filter==='all'||p.challenge_type===(filter==='focus'?1:Number(filter)));
+ return <section className="demo-feed"><div className="section-top"><h2>Community stories</h2><span className="tag">Fictional demo users</span></div><p className="muted">Sample activity from the Supabase demo community. No real stakes, transactions, or verified results.</p>{error&&<p className="muted">{error}</p>}{visible.map(p=>{const a=activityForType(p.challenge_type),profile=p.demo_profiles;return <article className="feed-card demo-story" key={p.id}><div className="card-top"><Avatar name={profile?.display_name||'Demo member'} src={profile?.avatar_url} color={profile?.avatar_color}/><div><strong>{profile?.display_name||'Demo member'}</strong><small>@{profile?.username} · Demo profile</small></div><span className="tag">{a.name}</span></div><p className="post-copy">{p.body}</p><div className="demo-metric"><Icon name={a.icon} size={28}/><div><strong>{p.task_title}</strong><span>{p.metric}</span></div><span className="tag">{p.status==='completed'?'Completed · Demo':p.status==='in_progress'?'In progress · Demo':'Planned · Demo'}</span></div><details className="proof-details"><summary>About this demo member</summary><p>{profile?.bio}</p><p>Illustrative content only. This post has no on-chain proof and does not affect the yield leaderboard.</p></details></article>})}{!visible.length&&!error&&<p className="muted">No demo posts for this activity.</p>}</section>
+}
