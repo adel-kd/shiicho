@@ -1,0 +1,9 @@
+node_modules/
+web/.next/
+.env*
+!.env.example
+!web/.env.example
+target/*
+!target/idl/
+!target/idl/shiicho.json
+.DS_Store

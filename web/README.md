@@ -1,0 +1,6 @@
+# Shiicho web
+Run `npm install` then `npm run dev` in web/. Deploy with Vercel using web as the root directory; Vercel serves HTTPS for camera, GPS, and motion permissions. Set ELEVENLABS_API_KEY as a server-only variable. Optional NEXT_PUBLIC_SOLANA_RPC_URL should use a production Devnet RPC to avoid public rate limits. Supabase client configuration is optional; no telemetry or images are uploaded.
+
+IDL is imported from ../target/idl/shiicho.json; enable Vercel's include files outside root directory option when deploying this monorepo. Anchor 0.29 is intentional because the supplied IDL uses its legacy schema. Do not replace it with a 0.30 IDL without updating the client.
+
+Wallets and active vault IDs persist in localStorage. Airdrops can be rate limited. Use supported mobile Safari/Chrome over HTTPS and grant sensor permissions. Restored vaults require tapping resume sensors. Check-in failures retain the vault for retry or explicit slash. Camera repetition tracking is an experimental luminance-centroid heuristic. Client sensor checks and hashes do not provide trusted anti-cheat; the supplied program accepts the owner's passed flag without verification or deadline enforcement. Meetup requires coordinates and heading but has no peer proximity verification. These limitations require a trusted verifier protocol for real funds.

@@ -1,0 +1,82 @@
+# Shiicho Kinetic Yield Vaults
+
+A mobile-first Devnet commitment app built with Next.js App Router, TypeScript, Tailwind, Anchor, Solana Web3.js, and Supabase. Commit SOL to a sensor challenge, complete it for principal plus up to 10% yield, or slash 20% into the community pool.
+
+**Solana Devnet Program ID:** `2ZcGRUi3EJW1oxs92cMd6gYTnGqD1akd5aZrtzgShtKv`
+
+[View program on Solana Explorer](https://explorer.solana.com/address/2ZcGRUi3EJW1oxs92cMd6gYTnGqD1akd5aZrtzgShtKv?cluster=devnet)
+
+## Architecture
+
+```mermaid
+flowchart LR
+ Browser[Mobile browser and burner wallet] --> Sensors[Motion / camera / GPS]
+ Sensors --> Hash[Local SHA-256 telemetry hash]
+ Hash --> Program[Anchor program on Solana Devnet]
+ Program --> Vault[KineticVault PDA]
+ Program --> Pool[PenaltyPool PDA]
+ Browser --> Speech[Next.js /api/speak]
+ Speech --> ElevenLabs[ElevenLabs TTS]
+ Browser --> Fallback[Browser speech fallback]
+ Browser --> Index[Next.js /api/proofs]
+ Index --> RPC[Confirm and inspect Devnet transaction]
+ Index --> DB[(Supabase Postgres)]
+ DB --> Realtime[Supabase Realtime]
+ Realtime --> Explorer[Proof explorer and yield leaderboard]
+ Pool --> Subscription[Solana account subscription]
+ Subscription --> Browser
+```
+
+```mermaid
+sequenceDiagram
+ participant B as Browser
+ participant S as Solana Devnet
+ participant A as Proof API
+ participant D as Supabase
+ B->>S: settle_kinetic_vault(passed, hash)
+ S-->>B: Confirmed signature
+ B->>B: Persist signature in retry queue
+ B->>A: POST signature
+ A->>S: Read successful settlement and vault
+ A->>D: Insert verified proof, unique signature
+ D->>D: Trigger increments leaderboard for completion
+ D-->>B: Realtime proof and leaderboard updates
+ S-->>B: Pool account balance update
+```
+
+## Local setup
+
+1. Run `cd web && npm install`.
+2. Copy `web/.env.example` to `web/.env.local` and fill in the values below.
+3. Run the SQL in `supabase/schema.sql` using your Supabase project's SQL Editor.
+4. Run `npm run dev` from `web/`.
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SOLANA_RPC_URL` | Devnet RPC HTTP endpoint; public Devnet is the fallback. Use a provider supporting account WebSocket subscriptions. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public client key for read-only queries and Realtime |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key for the verified proof indexer; never expose it to the browser |
+| `ELEVENLABS_API_KEY` | Optional server-only speech key; browser speech is the fallback |
+
+The schema creates `verifiable_proofs` and `yield_leaderboard`, enables read-only public RLS policies and Realtime publication, and maintains rankings through an insert trigger. A unique transaction signature makes retries idempotent. Anonymous clients cannot insert arbitrary payout claims. The server fetches the confirmed transaction, checks the program settlement instruction and signer, decodes the program-owned vault, and derives earned yield from the transaction's pool balance delta. Indexing failures leave the successful chain settlement intact and retain the signature locally for **Retry sync**. Pending signatures are also retried when the explorer mounts. Keep the server RPC on Devnet.
+
+The explorer displays the latest 50 indexed settlements and top 20 wallets, with a 30-second query fallback if Realtime disconnects. Pool balances stream directly from Solana with periodic RPC refreshes. Pool display includes rent reserves; the contract excludes those reserves from spendable yield. The leaderboard covers indexed app settlements, not a historical chain-wide backfill.
+
+## Vercel HTTPS deployment
+
+1. Import this repository into Vercel and set **Root Directory** to `web` and framework to **Next.js**.
+2. Enable inclusion of files outside the root directory: the app imports `target/idl/shiicho.json` from the repository root.
+3. Add the environment variables above to the intended Vercel environments. Keep service-role and ElevenLabs keys server-only.
+4. Run `npm run build` locally, then deploy. Vercel supplies HTTPS, required by camera, GPS, Web Crypto, and mobile sensor APIs.
+5. Open the HTTPS deployment, generate the burner wallet automatically, request Devnet SOL, initialize the pool if needed, and create a vault. Complete or slash it and inspect the transaction and live proof record.
+
+Devnet faucets may rate limit requests. Mobile Safari requires explicit sensor permission; use **Enable / resume sensors** after restoring an active vault. Camera frames remain local and are cleared immediately; only a hash is recorded. No Supabase storage bucket is needed.
+
+## Program and IDL
+
+`programs/shiicho/src/lib.rs` contains the supplied updated Rust program. `target/idl/shiicho.json` contains its supplied legacy IDL. The web client intentionally uses Anchor 0.29 for that IDL format. Build and deploy the program with an appropriate Anchor/Solana toolchain and a program keypair matching the ID above; the frontend does not deploy the contract.
+
+## Demo limitations
+
+Use Devnet funds only. Burner secret keys persist in localStorage and are accessible to scripts on the same origin. Sensor checks are experimental browser heuristics; a hash commits to bytes, not verified physical activity. The current contract accepts an owner-provided pass flag and does not enforce the timer deadline. Meetup collects location and heading without proving another person is nearby. Failed settlements record a zero telemetry hash. Supabase stores wallet addresses, transaction signatures, stakes, earned yields, challenge types and proof hashes publicly; raw camera frames and GPS coordinates are not uploaded. A trusted verifier protocol is needed before real funds are used.
