@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {verifyActivity} from '../lib/verification.ts';
+const base={mode:1,label:'Studying',demo:false,cameraEnabled:true,targetReps:10,targetDistanceKm:1,orientationSamples:10,tilt:5,orientationAgeMs:100,cameraFacing:'environment',frameAgeMs:100,frames:10,brightness:80,baseline:20,movement:4,motionAgeMs:100,gpsAgeMs:100,accuracy:5,speedKmh:10,cadenceHz:2,recentImpacts:8,distanceKm:1,reps:10,headingSeen:true,headingAgeMs:100,focusInterruptions:0};
+const passes=overrides=>verifyActivity({...base,...overrides}).every(c=>c.passed);
+test('study requires real tilt samples and a fresh back-camera signature',()=>{assert.ok(passes({}));assert.equal(passes({orientationSamples:0}),false);assert.equal(passes({frameAgeMs:6000}),false);assert.equal(passes({tilt:25}),false)});
+test('phone focus permits camera-off but fails after background interruption',()=>{assert.ok(passes({label:'Don’t touch phone',cameraEnabled:false}));assert.equal(passes({label:'Don’t touch phone',cameraEnabled:false,focusInterruptions:1}),false)});
+test('running rejects shaking in place, stale GPS, and impossible cadence',()=>{assert.ok(passes({mode:2}));for(const override of [{speedKmh:0},{gpsAgeMs:20000},{accuracy:80},{cadenceHz:5},{recentImpacts:2},{motionAgeMs:10000}])assert.equal(passes({mode:2,...override}),false)});
+test('run demo waives only distance, never GPS and motion',()=>{assert.ok(passes({mode:2,demo:true,distanceKm:0}));assert.equal(passes({mode:2,demo:false,distanceKm:0}),false);assert.equal(passes({mode:2,demo:true,distanceKm:0,speedKmh:0}),false)});
+test('wake-up needs front-camera light increase plus fresh movement',()=>{assert.ok(passes({mode:3,cameraFacing:'user'}));assert.equal(passes({mode:3,cameraFacing:'user',brightness:25}),false);assert.equal(passes({mode:3,cameraFacing:'user',motionAgeMs:20000}),false)});
+test('workout needs target full cycles and recent usable frames',()=>{assert.ok(passes({mode:4,cameraFacing:'user'}));assert.equal(passes({mode:4,cameraFacing:'user',reps:9}),false);assert.equal(passes({mode:4,cameraFacing:'user',brightness:0}),false)});
+test('meetup refuses stale or absent absolute compass data',()=>{assert.ok(passes({mode:5}));assert.equal(passes({mode:5,headingSeen:false}),false);assert.equal(passes({mode:5,headingAgeMs:20000}),false)});

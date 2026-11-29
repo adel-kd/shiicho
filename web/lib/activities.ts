@@ -16,4 +16,4 @@ export const comingSoonTasks:Record<string,string[]>={
  wake:['Sunrise streak','Consistent bedtime','Morning stretching','Hydration check-in','Screen-free morning','Morning journaling','Breathing routine','Seven-day sleep schedule'],
  workout:['Push-up challenge','Squat challenge','Plank hold','Yoga flow','Mobility routine','Resistance-band session','Jump-rope intervals','Guided recovery'],
  focus:['App-blocking focus','Emergency-call exceptions','Offline reading','Digital detox weekend','Mindful meal','Creative deep work','Screen-time budget','Social-free evening'],
- meetup:['Verified peer proximity','Study buddy check-in','Group fitness meetup','Campus walking group','Volunteer check-in','Coworking accountability','Team challenge','Live peer study room']};
+ meetup:['Verified peer proximity','Study buddy check-in','Group fitness meetup','Campus walking group','Volunteer check-in','Coworking accountability','Team challenge','Hosted group study events']};
