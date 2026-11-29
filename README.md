@@ -223,8 +223,10 @@ Additional boundaries:
 
 ## Team and contributions
 
-- **Adel Kedir — [@adel-kd](https://github.com/adel-kd):** product direction, challenge requirements, design selection, account/deployment setup, and testing coordination. Implementation and documentation were developed with Codex assistance.
-- Additional teammates/contributions: not supplied; no teammates are invented in this README.
+- **Adel Kedir — [@adel-kd](https://github.com/adel-kd):** team owner and full-stack developer. Contributions include product direction, challenge requirements, design selection, account/deployment setup, and testing coordination. Implementation and documentation were developed with Codex assistance.
+- **Frezer Negera** — Aspiring Software Developer | Tech Enthusiast
+- **Yosef Hassabe** — Full-stack developer
+- **Temesgen Wondimu** — Full-stack developer
 
 ## License and acknowledgments
 
@@ -247,7 +249,7 @@ This checklist follows the supplied screenshots; it is not a claim that the scre
 - [x] Demo video linked; **1:34**, below three minutes.
 - [x] Working features, planned features and test limits separated.
 - [x] Proposed business model and roadmap explained.
-- [x] Known contributor and contributions listed; additional members not supplied.
+- [x] All four members of the submitted Dev3pack team are listed.
 - [x] Secrets use ignored environment files/server-only variables; no private keys or seed phrases belong in this repository.
 - [ ] Choose and add a source-code license if open-source licensing is required.
 - [ ] Complete the hackathon submission form — status not supplied.
