@@ -167,6 +167,7 @@ cd web
 npm run build
 cd ..
 node --experimental-strip-types web/scripts/verification.test.mjs
+node --experimental-strip-types web/scripts/transfers.test.mjs
 # Optional server-key integration check; creates/removes only its disposable user:
 SHIICHO_AUTH_SMOKE_TEST=1 node web/scripts/auth-smoke.cjs
 ```
@@ -253,3 +254,11 @@ This checklist follows the supplied screenshots; it is not a claim that the scre
 - [ ] Receive/save submission confirmation — status not supplied.
 
 Never paste API secrets, wallet private keys or seed phrases into the README, issues, or demo video. Public transaction signatures and program addresses are safe evidence; server credentials are not.
+
+## Direct Devnet funding and withdrawal receipts
+
+Wallet → Add Devnet SOL → **Use Phantom directly** selects Phantom's existing Devnet balance for challenges; no address copy or deposit is needed. **Fund demo wallet from Phantom** constructs a transfer to this browser's demo address automatically. Phantom asks the user to approve it. Both require Phantom's extension or mobile in-app browser; funding transfers existing test SOL rather than creating faucet funds.
+
+Withdrawals reject the selected wallet as its own recipient and validate decimal precision, available SOL and the estimated fee before signing. A submitted signature is saved as pending before broadcast; it becomes confirmed only after successful on-chain confirmation. Ambiguous submissions can be checked from Wallet transfers instead of automatically issuing another payment. Wallet balances subscribe to the selected account, refresh independently of pool queries, and use a minimum RPC context slot after confirmation to avoid showing a pre-transfer snapshot. Balances show nine decimals so small transfers/fees are visible. Local transfer receipts are separate from Supabase challenge proofs and are not an exhaustive chain history.
+
+Eight transfer regression tests cover same-wallet rejection, exact lamport parsing, signed debit/credit plus fees against an in-memory RPC ledger, insufficient funds, altered transaction rejection, interrupted confirmation, on-chain errors, and expiration. These tests do not move funds or substitute for a user-approved Phantom transaction test.

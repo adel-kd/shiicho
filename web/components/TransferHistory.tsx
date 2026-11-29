@@ -1,0 +1,7 @@
+'use client';
+import type {TransferReceipt} from '../lib/transfers';
+import {explorer,shortWallet} from '../lib/activities';
+export default function TransferHistory({receipts,wallet,busy,onCheck}:{receipts:TransferReceipt[];wallet?:string;busy:boolean;onCheck:(receipt:TransferReceipt)=>void}){
+ const visible=receipts.filter(r=>r.source===wallet||r.destination===wallet);
+ return <section className="transfer-history"><h2>Wallet transfers</h2><p className="muted">Devnet transfers saved on this browser. Separate from challenge settlements. Pending entries are not completed payments.</p>{visible.map(receipt=><article className="transfer-receipt" key={receipt.signature}><div><strong>{receipt.source===wallet?'Sent':'Received'} {(receipt.lamports/1e9).toFixed(9)} SOL</strong><span className="tag">{receipt.status}</span></div><p>{shortWallet(receipt.source)} → {shortWallet(receipt.destination)}</p><small>Network fee: {(receipt.feeLamports/1e9).toFixed(9)} SOL · {new Date(receipt.createdAt).toLocaleString()}</small><a href={explorer(receipt.signature)} target="_blank" rel="noreferrer">View actual Devnet transaction ↗</a>{receipt.error&&<p className="transfer-error">{receipt.error}</p>}{receipt.status==='pending'&&<button className="secondary" disabled={busy} onClick={()=>onCheck(receipt)}>Check transaction status</button>}</article>)}{!visible.length&&<p className="muted">No transfers saved for this wallet on this browser.</p>}</section>
+}
