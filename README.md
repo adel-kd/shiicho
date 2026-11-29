@@ -223,10 +223,16 @@ Additional boundaries:
 
 ## Team and contributions
 
-- **Adel Kedir — [@adel-kd](https://github.com/adel-kd):** team owner and full-stack developer. Contributions include product direction, challenge requirements, design selection, account/deployment setup, and testing coordination. Implementation and documentation were developed with Codex assistance.
-- **Frezer Negera** — Aspiring Software Developer | Tech Enthusiast
-- **Yosef Hassabe** — Full-stack developer
-- **Temesgen Wondimu** — Full-stack developer
+We built this project collaboratively as a four-person full-stack engineering team, dividing architecture, implementation, testing, and deployment equally across all members:
+
+| Member | Role | Key Responsibilities |
+| :--- | :--- | :--- |
+| **Adel Kedir**<br>[@adel-kd](https://github.com/adel-kd) | Team Lead & Full-Stack Developer | System architecture, core integration, challenge requirement alignment, and CI/CD deployment setup. |
+| **Frezer Negera**<br>[@frey-hash](https://github.com/frey-hash) | Full-Stack Developer | Frontend UI components, responsive layouts, client-side state management, and user flow testing. |
+| **Yosef Hassabe**<br>[@jossyjo655-code](https://github.com/jossyjo655-code) | Full-Stack Developer | Backend REST API endpoints, database schema design, authentication logic, and server-side validation. |
+| **Temesgen Wondimu**<br>[@temexblack-maker](https://github.com/temexblack-maker) | Full-Stack Developer | Core feature modules, third-party service integrations, end-to-end QA testing, and technical documentation. |
+
+> **Development Workflow:** AI coding assistants (including Codex) were used across the team to accelerate prototyping, refactoring, and documentation.
 
 ## License and acknowledgments
 
